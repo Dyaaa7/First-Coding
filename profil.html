@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karaoke Player Pro</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      color: white;
+    }
+
+    .player {
+      background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(0,255,204,0.1));
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 20px;
+      width: 340px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 15px rgba(0,255,204,0.3);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    #goBack {
+      font-weight: bold;
+      color: #00ffcc;
+      background: rgba(0,255,204,0.1);
+      border: 2px solid #00ffcc;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+      padding: 6px 14px;
+      margin-bottom: 10px;
+    }
+
+    #goBack:hover {
+      background: rgba(0,255,204,0.3);
+      transform: scale(1.1);
+      box-shadow: 0 0 15px #00ffcc, 0 0 25px #00ffcc;
+    }
+
+    .cover {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto 15px;
+      border: 4px solid #00ffcc;
+      animation: spin 10s linear infinite;
+      animation-play-state: paused;
+      transition: transform 0.3s;
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+
+    .audio-playing .cover img {
+      transform: scale(1.05) rotate(360deg);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .title {
+      font-size: 19px;
+      font-weight: bold;
+      margin: 5px 0;
+    }
+
+    .artist {
+      font-size: 14px;
+      opacity: 0.7;
+      margin-bottom: 15px;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px 0;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(270deg, #ff416c, #ff4b2b, #ff416c);
+      border-radius: 5px;
+      background-size: 600% 600%;
+      animation: gradientMove 5s linear infinite;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .time {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .btn {
+      width: 45px;
+      height: 45px;
+      border: none;
+      border-radius: 50%;
+      background: #e94560;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 15px #e94560;
+    }
+
+    .btn:hover {
+      background: #ff2e63;
+      transform: scale(1.1);
+    }
+
+    .small-btn {
+      width: 38px;
+      height: 38px;
+      background: rgba(255,255,255,0.2);
+      box-shadow: none;
+      font-weight: bold;
+      color: #00ffcc;
+      border: 2px solid #00ffcc;
+      transition: 0.3s;
+    }
+
+    .small-btn:hover {
+      background: rgba(0,255,204,0.3);
+      transform: scale(1.1);
+      box-shadow: 0 0 15px #00ffcc, 0 0 25px #00ffcc;
+    }
+
+    .volume input {
+      width: 100%;
+      accent-color: #00ffcc;
+      margin-top: 10px;
+    }
+
+    .lyrics {
+      font-size: 14px;
+      line-height: 1.6;
+      max-height: 160px;
+      overflow-y: auto;
+      text-align: center;
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      transition: all 0.3s;
+    }
+
+    .line {
+      opacity: 0.5;
+      transition: 0.3s;
+      margin: 3px 0;
+    }
+
+    .line:hover {
+      color: #ff4b2b;
+      transform: scale(1.05);
+    }
+
+    .active {
+      color: #00ffcc;
+      font-weight: bold;
+      font-size: 16px;
+      opacity: 1;
+      text-shadow: 0 0 10px #00ffcc, 0 0 20px #00ffcc;
+    }
+  </style>
+</head>
+<body>
+  <div class="player">
+    <button id="goBack" title="Kembali">Vaa</button>
+
+    <div class="cover" id="cover">
+      <img src="cover.jpg" alt="Album Cover">
+    </div>
+    <div class="title">Chandelier</div>
+    <div class="artist">REPAAA</div>
+
+    <div class="progress-container" id="progressContainer">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="time">
+      <span id="currentTime">0:00</span>
+      <span id="duration">0:45</span>
+    </div>
+
+    <div class="controls">
+      <button class="btn small-btn" id="prev">⏮</button>
+      <button class="btn" id="playPause">▶</button>
+      <button class="btn small-btn" id="next">⏭</button>
+    </div>
+
+    <div class="volume">
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+    </div>
+
+    <div class="lyrics" id="lyrics"></div>
+
+    <audio id="audio" src="chandelier.mp3"></audio>
+  </div>
+
+  <script>
+    const audio = document.getElementById("audio");
+    const playPauseBtn = document.getElementById("playPause");
+    const progress = document.getElementById("progress");
+    const progressContainer = document.getElementById("progressContainer");
+    const currentTimeEl = document.getElementById("currentTime");
+    const volumeControl = document.getElementById("volume");
+    const cover = document.getElementById("cover");
+    const player = document.querySelector(".player");
+
+    // Tombol VS kembali ke web pertama (path relatif)
+    const goBackBtn = document.getElementById("goBack");
+    goBackBtn.addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    let isPlaying = false;
+    let currentActive = -1;
+
+    const lyrics = [
+      [0,  "like tomorrow doesn't exist"],
+      [03, "like it doesn't exist"],
+      [07, "i'm gonna fly like a bird"],
+      [12, "throught the night"],
+      [14, "feel my tears as they dry"],
+      [17, "i'm gonna swing"],
+      [22, "from the chandelier"],
+      [25, "from the chandelier"],
+      [27, "and i'm hoalding on for dear life"],
+      [30, "wont look down wont open my eyes"],
+      [32, "keep my glass"],
+      [33, "full untill morning light"],
+      [35, "cause i'm just holding on for tonight"],
+      [37, "help me, i'm holding on for dear life"],
+      [40, "wont look down wont open my eyes"],
+      [43, "keep my glass"],
+      [44, "full untill morning light"],
+    ];
+
+    const lyricsContainer = document.getElementById("lyrics");
+    lyrics.forEach(([time, text], i) => {
+      const line = document.createElement("div");
+      line.className = "line";
+      line.id = "line-" + i;
+      line.textContent = text;
+      lyricsContainer.appendChild(line);
+    });
+
+    // Play & Pause
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) audio.pause();
+      else audio.play();
+    });
+
+    audio.addEventListener("play", () => {
+      isPlaying = true;
+      playPauseBtn.textContent = "⏸";
+      cover.style.animationPlayState = "running";
+      player.classList.add("audio-playing");
+    });
+
+    audio.addEventListener("pause", () => {
+      isPlaying = false;
+      playPauseBtn.textContent = "▶";
+      cover.style.animationPlayState = "paused";
+      player.classList.remove("audio-playing");
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      const currentTime = audio.currentTime;
+      const duration = audio.duration;
+
+      progress.style.width = (currentTime / duration) * 100 + "%";
+      currentTimeEl.textContent = formatTime(currentTime);
+
+      for (let i = 0; i < lyrics.length; i++) {
+        const [time] = lyrics[i];
+        const nextTime = lyrics[i + 1] ? lyrics[i + 1][0] : Infinity;
+        const line = document.getElementById("line-" + i);
+
+        if (currentTime >= time && currentTime < nextTime) {
+          if (currentActive !== i) {
+            if (currentActive >= 0) {
+              const prevLine = document.getElementById("line-" + currentActive);
+              if (prevLine) prevLine.classList.remove("active");
+            }
+            if (line) line.classList.add("active");
+            if (line) line.scrollIntoView({ behavior: "smooth", block: "center" });
+            currentActive = i;
+          }
+          break;
+        }
+      }
+    });
+
+    progressContainer.addEventListener("click", e => {
+      audio.currentTime = (e.offsetX / progressContainer.clientWidth) * audio.duration;
+    });
+
+    volumeControl.addEventListener("input", e => audio.volume = e.target.value);
+
+    function formatTime(time) {
+      const minutes = Math.floor(time / 60);
+      const seconds = Math.floor(time % 60);
+      return `${minutes}:${seconds < 10 ? "0"+seconds : seconds}`;
+    }
+  </script>
+</body>
+</html>
